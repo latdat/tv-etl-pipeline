@@ -116,7 +116,7 @@ tv-etl-pipeline/
 ├── sql/
 │   └── ddl/
 │       └── 01_redshift_schema.sql
-└── .env.example                    # Credentials template (không commit .env)
+└── .env.example                    
 ```
 
 ---
@@ -326,14 +326,4 @@ dev/
 
 ---
 
-## Tắt AWS khi không dùng
 
-```
-Redshift Serverless tự pause sau idle — không cần làm gì
-S3, Glue, Athena, CloudWatch không tốn tiền khi idle
-
-Khi xong project hoàn toàn:
-Console → S3 → xóa objects → xóa bucket
-Console → Redshift → Delete workgroup → Delete namespace
-Console → IAM → xóa user tv-etl-spark + roles
-```
