@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  # ── Staging ────────────────────────────────────────────────────────────────
+  - name: stg_fact_logs
+    description: "Cleaned view of Silver fact_logs — chuẩn hoá cột, filter invalid"
+    columns:
+      - name: log_id
+        description: "elasticsearch_id — unique per event"
+        data_tests:
+          - not_null
+          - unique
+      - name: contract_id
+        data_tests:
+          - not_null
+      - name: total_duration_sec
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 1
+              max_value: 86400
+      - name: event_date
+        data_tests:
+          - not_null
+
+  - name: stg_daily_summary
+    description: "Cleaned view của Gold daily_summary"
+    columns:
+      - name: event_date
+        data_tests:
+          - not_null
+      - name: app_name
+        data_tests:
+          - not_null
+      - name: session_count
+        data_tests:
+          - not_null
+          - dbt_utils.accepted_range:
+              min_value: 0
+
+  - name: stg_rfm_segments
+    description: "Cleaned view của Gold rfm_segments với segment label"
+    columns:
+      - name: contract_id
+        data_tests:
+          - not_null
+          - unique
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['CHAMPION', 'LOYAL', 'AT RISK', 'NEW USER', 'OTHERS']
+
+  # ── Marts ──────────────────────────────────────────────────────────────────
+  - name: mart_app_performance
+    description: "App-level daily metrics — Power BI Pipeline Health page"
+    columns:
+      - name: event_date
+        data_tests:
+          - not_null
+      - name: app_name
+        data_tests:
+          - not_null
+      - name: pct_daily_duration
+        data_tests:
+          - dbt_utils.accepted_range:
+              min_value: 0
+              max_value: 100
+
+  - name: mart_customer_360
+    description: "Per-contract daily view joined với RFM — Power BI Customer 360"
+    columns:
+      - name: contract_id
+        data_tests:
+          - not_null
+      - name: event_date
+        data_tests:
+          - not_null

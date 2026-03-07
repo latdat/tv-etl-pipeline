@@ -1,0 +1,21 @@
+bronze_to_silver:
+  null_checks:
+    - column: elasticsearch_id
+      threshold: 0.0
+    - column: contract_id
+      threshold: 0.0
+    - column: total_duration_sec
+      threshold: 0.001
+
+  range_checks:
+    - column: total_duration_sec
+      min: 1
+      max: 86400
+      max_violation_rate: 0.002  
+
+  volume_check:
+    min_rows_per_day: 100000
+    max_rejection_rate: 0.05
+
+  freshness_check:
+    max_delay_hours: 25
